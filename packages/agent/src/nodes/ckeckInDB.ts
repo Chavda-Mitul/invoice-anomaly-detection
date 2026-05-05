@@ -1,0 +1,83 @@
+import { pool, tableReady } from '../lib/db';
+import type { InvoiceState } from '../lib/state';
+import type { SearchableItem } from '../lib/schema';
+
+const PRICE_DEVIATION_THRESHOLD = 0.05; // ±5%
+
+type ProductRow = { unit_price: string };
+
+// Returns the most recent unit price for this product+vendor pair, or null if never seen
+async function getLastKnownPrice(productName: string, vendor: string): Promise<number | null> {
+  const { rows } = await pool.query<ProductRow>(
+    `SELECT unit_price FROM products
+     WHERE product_name = $1 AND vendor = $2
+     ORDER BY purchase_date DESC NULLS LAST
+     LIMIT 1`,
+    [productName, vendor],
+  );
+  return rows[0] ? parseFloat(rows[0].unit_price) : null;
+}
+
+function exceedsThreshold(current: number, historical: number): boolean {
+  return Math.abs(current - historical) / historical > PRICE_DEVIATION_THRESHOLD;
+}
+
+export async function checkInDBNode(state: InvoiceState): Promise<Partial<InvoiceState>> {
+  console.log('--- CHECKING PRODUCT HISTORY ---');
+
+  await tableReady;
+
+  const invoice = state.structuredInvoice;
+  if (!invoice) {
+    throw new Error('HISTORY_CHECK_FAILED: structuredInvoice is null');
+  }
+
+  const flaggedItems: SearchableItem[] = [];
+
+  for (const item of invoice.lineItems) {
+    const lastKnownPrice = await getLastKnownPrice(item.description, invoice.vendorName);
+
+    if (lastKnownPrice === null) {
+      // Case 1 — New product: never seen for this vendor
+      console.log(`  [NEW]      "${item.description}" — no history found`);
+      flaggedItems.push({
+        productName: item.description,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        purchaseDate: invoice.invoiceDate,
+        vendor: invoice.vendorName,
+        vendorLocation: invoice.vendorAddress,
+        verificationStatus: 'NEW_PRODUCT',
+        lastKnownPrice: null,
+      });
+    } else if (item.unitPrice === null || exceedsThreshold(item.unitPrice, lastKnownPrice)) {
+      // Case 2 — Price mismatch: deviation > 5%
+      console.log(
+        `  [MISMATCH] "${item.description}" — last ₹${lastKnownPrice}, current ₹${item.unitPrice ?? 'null'}`,
+      );
+      flaggedItems.push({
+        productName: item.description,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        purchaseDate: invoice.invoiceDate,
+        vendor: invoice.vendorName,
+        vendorLocation: invoice.vendorAddress,
+        verificationStatus: 'PRICE_MISMATCH',
+        lastKnownPrice,
+      });
+    } else {
+      // Case 3 — Validated: price within ±5% of history
+      console.log(
+        `  [OK]       "${item.description}" — ₹${item.unitPrice} within 5% of ₹${lastKnownPrice}`,
+      );
+    }
+  }
+
+  if (flaggedItems.length > 0) {
+    console.log(`--- ${flaggedItems.length} item(s) flagged for enrichment ---`);
+    return { searchableItems: flaggedItems, status: 'NEEDS_ENRICHMENT' };
+  }
+
+  console.log('--- ALL ITEMS MATCHED HISTORY ---');
+  return { searchableItems: [], status: 'HISTORY_MATCHED' };
+}

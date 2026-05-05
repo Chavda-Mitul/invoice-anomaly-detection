@@ -1,0 +1,25 @@
+{
+  "name": "@sentinel/agent",
+  "version": "1.0.0",
+  "main": "dist/graph.js",
+  "types": "dist/graph.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@langchain/community": "^1.1.27",
+    "@langchain/core": "^1.1.43",
+    "@langchain/groq": "^1.2.0",
+    "@langchain/langgraph": "^1.2.9",
+    "@langchain/openai": "^1.4.5",
+    "@langchain/tavily": "^1.2.0",
+    "dotenv": "^16.4.5",
+    "pdf-parse": "^1.1.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/pdf-parse": "^1.1.4",
+    "typescript": "^5.0.0"
+  }
+}
