@@ -47,10 +47,8 @@ async function upsertVerifiedProducts(state: InvoiceState): Promise<void> {
       continue;
     }
 
-    if (!priceResult.priceVerified || priceResult.marketPrice == null) {
-      console.log(
-        `  [SKIP] "${item.productName}" — price not verified by enrichment (flagged as anomaly)`,
-      );
+    if (priceResult.marketPrice == null) {
+      console.log(`  [SKIP] "${item.productName}" — no market price found by research`);
       continue;
     }
 

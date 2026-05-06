@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
 const lineItemSchema = z.object({
-  description: z.string(),
+  description: z.string().describe('Exact text as it appears on the invoice'),
+  cleanedName: z.string().describe('Brand + model/product name only — strip all marketing adjectives, feature lists, pipe-separated specs, and SKU codes'),
+  category: z.enum(['PRODUCT', 'SERVICE', 'SYSTEM_FEE']).describe('PRODUCT=physical/digital good, SERVICE=labor/subscription, SYSTEM_FEE=shipping/tax/platform fee'),
   quantity: z.number().optional(),
   unitPrice: z.number().optional(),
   amount: z.number(),
@@ -24,7 +26,8 @@ export const invoiceSchema = z.object({
 export type StructuredInvoice = z.infer<typeof invoiceSchema>;
 
 export type SearchableItem = {
-  productName: string;
+  productName: string;  // = cleanedName from lineItem
+  category: 'PRODUCT' | 'SERVICE' | 'SYSTEM_FEE';
   quantity: number | null;
   unitPrice: number | null;
   purchaseDate: string | null;

@@ -21,14 +21,17 @@ export async function validateMathNode(state:InvoiceState) {
 
     if (!invoiceData) return { searchableItems: [] };
 
-    const searchableItems: SearchableItem[] = invoiceData.lineItems.map((item) => ({
-        productName: item.description,
-        quantity: item.quantity ?? null,
-        unitPrice: item.unitPrice ?? null,
-        purchaseDate: invoiceData.invoiceDate ?? null,
-        vendor: invoiceData.vendorName,
-        vendorLocation: invoiceData.vendorAddress ?? null,
-    }));
+    const searchableItems: SearchableItem[] = invoiceData.lineItems
+        .filter((item) => item.category === 'PRODUCT')
+        .map((item) => ({
+            productName: item.cleanedName,
+            category: item.category,
+            quantity: item.quantity ?? null,
+            unitPrice: item.unitPrice ?? null,
+            purchaseDate: invoiceData.invoiceDate ?? null,
+            vendor: invoiceData.vendorName,
+            vendorLocation: invoiceData.vendorAddress ?? null,
+        }));
 
     console.log(searchableItems);
 

@@ -35,13 +35,20 @@ export async function checkInDBNode(state: InvoiceState): Promise<Partial<Invoic
   const flaggedItems: SearchableItem[] = [];
 
   for (const item of invoice.lineItems) {
-    const lastKnownPrice = await getLastKnownPrice(item.description, invoice.vendorName);
+    // Fees and services don't need price history tracking
+    if (item.category !== 'PRODUCT') {
+      console.log(`  [SKIP]     "${item.cleanedName}" — ${item.category}`);
+      continue;
+    }
+
+    const lastKnownPrice = await getLastKnownPrice(item.cleanedName, invoice.vendorName);
 
     if (lastKnownPrice === null) {
       // Case 1 — New product: never seen for this vendor
-      console.log(`  [NEW]      "${item.description}" — no history found`);
+      console.log(`  [NEW]      "${item.cleanedName}" — no history found`);
       flaggedItems.push({
-        productName: item.description,
+        productName: item.cleanedName,
+        category: item.category,
         quantity: item.quantity ?? null,
         unitPrice: item.unitPrice ?? null,
         purchaseDate: invoice.invoiceDate ?? null,
@@ -53,10 +60,11 @@ export async function checkInDBNode(state: InvoiceState): Promise<Partial<Invoic
     } else if (item.unitPrice == null || exceedsThreshold(item.unitPrice, lastKnownPrice)) {
       // Case 2 — Price mismatch: deviation > 5%
       console.log(
-        `  [MISMATCH] "${item.description}" — last ₹${lastKnownPrice}, current ₹${item.unitPrice ?? 'n/a'}`,
+        `  [MISMATCH] "${item.cleanedName}" — last ₹${lastKnownPrice}, current ₹${item.unitPrice ?? 'n/a'}`,
       );
       flaggedItems.push({
-        productName: item.description,
+        productName: item.cleanedName,
+        category: item.category,
         quantity: item.quantity ?? null,
         unitPrice: item.unitPrice ?? null,
         purchaseDate: invoice.invoiceDate ?? null,
@@ -68,7 +76,7 @@ export async function checkInDBNode(state: InvoiceState): Promise<Partial<Invoic
     } else {
       // Case 3 — Validated: price within ±5% of history
       console.log(
-        `  [OK]       "${item.description}" — ₹${item.unitPrice} within 5% of ₹${lastKnownPrice}`,
+        `  [OK]       "${item.cleanedName}" — ₹${item.unitPrice} within 5% of ₹${lastKnownPrice}`,
       );
     }
   }

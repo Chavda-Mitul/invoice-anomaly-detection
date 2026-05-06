@@ -54,8 +54,9 @@ export default async function enrichmentNode(state: InvoiceState): Promise<Parti
     return { status: 'AUTO_APPROVED' }; 
   }
 
-  // FIX 2: The Delta Logic. Only format items that were flagged by the DB node.
-  const itemsToResearch = state.searchableItems
+  // Only research PRODUCT items — fees and services don't need market price verification
+  const productItems = state.searchableItems.filter(i => i.category === 'PRODUCT');
+  const itemsToResearch = productItems
     .map(i => `- ${i.productName} (Invoice Price: ${i.unitPrice} ${invoice.currency})`)
     .join('\n');
 
@@ -90,7 +91,7 @@ ${itemsToResearch}
     ? lastMessage.content
     : JSON.stringify(lastMessage.content);
 
-  const itemList = state.searchableItems
+  const itemList = productItems
     .map((i) => `- ${i.productName} (invoice price: ${i.unitPrice ?? 'unknown'})`)
     .join('\n');
 
@@ -103,7 +104,9 @@ trustScore: 0 = definite fraud, 100 = fully verified.
 For the verifiedPrices array, provide one entry per item listed below using the market rates found in the research:
 ${itemList}
 
-Set marketPrice to the verified market rate per unit (or null if not found), and priceVerified to true only if the invoice price is consistent with market rates.`,
+Rules for each item:
+- Set marketPrice to the verified market rate per unit you found. Omit if no price data was found.
+- Set priceVerified to true if: (a) the item is a real product AND (b) the invoice price is within a reasonable range of market rates (within ~20%). For NEW items with no prior history, priceVerified should be true as long as the product is legitimate and a market price was found — do not penalize a product simply for being new.`,
     },
     { role: 'user', content: findings },
   ]);

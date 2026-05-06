@@ -25,7 +25,15 @@ If CONSOLIDATED INVOICE:
 ### UNIVERSAL FORMATTING RULES:
 - Amounts: Numeric values only (e.g., 125.75) — no currency symbols.
 - Dates: ISO 8601 format (YYYY-MM-DD).
-- Missing data: Return null.
+- Missing data: Omit the field.
+
+### LINE ITEM FIELDS (required for every item):
+- description: The exact, full text as it appears on the invoice. Do not truncate.
+- cleanedName: A stripped-down identifier with ONLY the Brand and the specific Model/Product Name. Remove all marketing adjectives, feature lists, pipe-separated specs, and SKU/ASIN codes (e.g., "| B0FRSLDQ5H"). Example: "Portronics Toad Ergo 4" not the 50-word marketing title. For fees/services use a short label like "Delivery Fee" or "GST".
+- category: Classify each item as exactly one of:
+  * "PRODUCT" — a physical or digital good being purchased
+  * "SERVICE" — labor, consulting, repair, or subscription service
+  * "SYSTEM_FEE" — shipping, delivery, handling charges, taxes, or platform fees
 
 CRITICAL INSTRUCTION: Output ONLY the requested JSON. No conversational text.`;
 
