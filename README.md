@@ -141,6 +141,28 @@ The database table is created automatically on first run.
 
 ---
 
+## Docker
+
+The fastest way to run the full stack (backend + frontend + PostgreSQL):
+
+```bash
+# Copy and fill in your API keys
+cp .env.example .env
+
+# Build and start all services
+docker compose up --build
+```
+
+| Service | URL |
+|---|---|
+| Frontend (nginx) | http://localhost |
+| Backend API | http://localhost:3000 |
+| PostgreSQL | localhost:5432 |
+
+The nginx container proxies `/api` requests to the backend, so no CORS issues and no hardcoded URLs.
+
+---
+
 ## How It Works
 
 1. **Upload** a PDF invoice via the frontend drag-and-drop UI

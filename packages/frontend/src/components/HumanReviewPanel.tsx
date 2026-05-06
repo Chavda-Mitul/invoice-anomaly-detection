@@ -17,7 +17,7 @@ export default function HumanReviewPanel({ invoice, threadId, onDecision }: Prop
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`http://localhost:3000/api/review/${threadId}`, {
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL ?? ''}/api/review/${threadId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ decision }),

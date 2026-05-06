@@ -22,7 +22,7 @@ function App() {
     const formData = new FormData();
     formData.append('invoice', file);
     try {
-      const response = await fetch('http://localhost:3000/api/upload', {
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL ?? ''}/api/upload`, {
         method: 'POST',
         body: formData,
       });
