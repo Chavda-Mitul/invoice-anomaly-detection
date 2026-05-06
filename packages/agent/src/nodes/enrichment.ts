@@ -1,8 +1,17 @@
 import { createReactAgent } from '@langchain/langgraph/prebuilt';
 import { TavilySearch } from '@langchain/tavily';
+import { ChatGroq } from '@langchain/groq';
 import { groqModel } from '../lib/model';
 import { riskProfileSchema } from '../lib/schema';
 import type { InvoiceState } from '../lib/state';
+
+// Always use Groq for tool-calling — Gemini has a CJS interop issue with the
+// @langchain/core UUID export that breaks tool call ID generation.
+const agentLlm = new ChatGroq({
+  apiKey: process.env.GROQ_API_KEY,
+  model: 'llama-3.3-70b-versatile',
+  temperature: 0.4,
+});
 
 // FIX 1 & 3: Anti-Paranoia Prompt and Explicit Price Targeting
 const SYSTEM_PROMPT = `You are a forensic accounting investigator. Use the web search tool to verify the specific line items and vendor provided.
@@ -21,7 +30,7 @@ function getAgent() {
       maxResults: 5,
       tavilyApiKey: process.env.TAVILY_API_KEY,
     });
-    _agent = createReactAgent({ llm: groqModel, tools: [searchTool], stateModifier: SYSTEM_PROMPT });
+    _agent = createReactAgent({ llm: agentLlm, tools: [searchTool], stateModifier: SYSTEM_PROMPT });
   }
   return _agent;
 }

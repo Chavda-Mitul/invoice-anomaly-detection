@@ -23,11 +23,11 @@ export async function validateMathNode(state:InvoiceState) {
 
     const searchableItems: SearchableItem[] = invoiceData.lineItems.map((item) => ({
         productName: item.description,
-        quantity: item.quantity,
-        unitPrice: item.unitPrice,
-        purchaseDate: invoiceData.invoiceDate,
-        vendor: invoiceData.vendorName, 
-        vendorLocation: invoiceData.vendorAddress,
+        quantity: item.quantity ?? null,
+        unitPrice: item.unitPrice ?? null,
+        purchaseDate: invoiceData.invoiceDate ?? null,
+        vendor: invoiceData.vendorName,
+        vendorLocation: invoiceData.vendorAddress ?? null,
     }));
 
     console.log(searchableItems);

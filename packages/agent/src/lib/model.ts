@@ -13,7 +13,7 @@ if (!process.env.GROQ_API_KEY) {
 
 export const groqModel = new ChatGoogleGenerativeAI({
   apiKey: process.env.GOOGLE_API_KEY,
-  model: "gemini-2.5-pro", // Use "gemini-2.5-pro" for higher complexity tasks
+  model: "gemini-2.5-flash", // Use "gemini-2.5-pro" for higher complexity tasks
   temperature: 0.4,
   maxOutputTokens: 2048,
 });

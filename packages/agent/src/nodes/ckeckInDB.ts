@@ -42,26 +42,26 @@ export async function checkInDBNode(state: InvoiceState): Promise<Partial<Invoic
       console.log(`  [NEW]      "${item.description}" — no history found`);
       flaggedItems.push({
         productName: item.description,
-        quantity: item.quantity,
-        unitPrice: item.unitPrice,
-        purchaseDate: invoice.invoiceDate,
+        quantity: item.quantity ?? null,
+        unitPrice: item.unitPrice ?? null,
+        purchaseDate: invoice.invoiceDate ?? null,
         vendor: invoice.vendorName,
-        vendorLocation: invoice.vendorAddress,
+        vendorLocation: invoice.vendorAddress ?? null,
         verificationStatus: 'NEW_PRODUCT',
         lastKnownPrice: null,
       });
-    } else if (item.unitPrice === null || exceedsThreshold(item.unitPrice, lastKnownPrice)) {
+    } else if (item.unitPrice == null || exceedsThreshold(item.unitPrice, lastKnownPrice)) {
       // Case 2 — Price mismatch: deviation > 5%
       console.log(
-        `  [MISMATCH] "${item.description}" — last ₹${lastKnownPrice}, current ₹${item.unitPrice ?? 'null'}`,
+        `  [MISMATCH] "${item.description}" — last ₹${lastKnownPrice}, current ₹${item.unitPrice ?? 'n/a'}`,
       );
       flaggedItems.push({
         productName: item.description,
-        quantity: item.quantity,
-        unitPrice: item.unitPrice,
-        purchaseDate: invoice.invoiceDate,
+        quantity: item.quantity ?? null,
+        unitPrice: item.unitPrice ?? null,
+        purchaseDate: invoice.invoiceDate ?? null,
         vendor: invoice.vendorName,
-        vendorLocation: invoice.vendorAddress,
+        vendorLocation: invoice.vendorAddress ?? null,
         verificationStatus: 'PRICE_MISMATCH',
         lastKnownPrice,
       });
