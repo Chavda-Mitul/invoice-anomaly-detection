@@ -41,13 +41,16 @@ export async function checkInDBNode(state: InvoiceState): Promise<Partial<Invoic
       continue;
     }
 
-    const lastKnownPrice = await getLastKnownPrice(item.cleanedName, invoice.vendorName);
+    // Use original description as the stable DB key — cleanedName is LLM-generated
+    // and non-deterministic, so it cannot be a reliable lookup key.
+    const lastKnownPrice = await getLastKnownPrice(item.description, invoice.vendorName);
 
     if (lastKnownPrice === null) {
       // Case 1 — New product: never seen for this vendor
       console.log(`  [NEW]      "${item.cleanedName}" — no history found`);
       flaggedItems.push({
-        productName: item.cleanedName,
+        productName: item.description,
+        cleanedName: item.cleanedName,
         category: item.category,
         quantity: item.quantity ?? null,
         unitPrice: item.unitPrice ?? null,
@@ -63,7 +66,8 @@ export async function checkInDBNode(state: InvoiceState): Promise<Partial<Invoic
         `  [MISMATCH] "${item.cleanedName}" — last ₹${lastKnownPrice}, current ₹${item.unitPrice ?? 'n/a'}`,
       );
       flaggedItems.push({
-        productName: item.cleanedName,
+        productName: item.description,
+        cleanedName: item.cleanedName,
         category: item.category,
         quantity: item.quantity ?? null,
         unitPrice: item.unitPrice ?? null,

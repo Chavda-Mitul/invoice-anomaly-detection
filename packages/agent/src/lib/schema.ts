@@ -26,7 +26,8 @@ export const invoiceSchema = z.object({
 export type StructuredInvoice = z.infer<typeof invoiceSchema>;
 
 export type SearchableItem = {
-  productName: string;  // = cleanedName from lineItem
+  productName: string;   // original description — stable DB key
+  cleanedName: string;   // LLM-stripped name — used only for web searches
   category: 'PRODUCT' | 'SERVICE' | 'SYSTEM_FEE';
   quantity: number | null;
   unitPrice: number | null;

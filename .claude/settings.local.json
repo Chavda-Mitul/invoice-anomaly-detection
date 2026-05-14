@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell -Command \"Get-ChildItem -Recurse -Force | Select-Object -ExpandProperty FullName | head -100\")",
+      "Bash(powershell -Command \"Get-ChildItem packages -Directory\")",
+      "Bash(powershell -Command \"Get-ChildItem -Filter '*.json' -Path . | Select-Object Name\")",
+      "Bash(powershell -Command \"Get-ChildItem packages -Recurse -Filter tsconfig.json | Select-Object FullName\")"
+    ]
+  }
+}

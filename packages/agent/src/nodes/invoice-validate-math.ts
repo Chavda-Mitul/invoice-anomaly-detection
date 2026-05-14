@@ -24,7 +24,8 @@ export async function validateMathNode(state:InvoiceState) {
     const searchableItems: SearchableItem[] = invoiceData.lineItems
         .filter((item) => item.category === 'PRODUCT')
         .map((item) => ({
-            productName: item.cleanedName,
+            productName: item.description,
+            cleanedName: item.cleanedName,
             category: item.category,
             quantity: item.quantity ?? null,
             unitPrice: item.unitPrice ?? null,
